@@ -30,6 +30,7 @@
 
             <div class="d-flex gap-2 mb-4">
                 <form method="POST" action="{{ url_for('users.change_theme') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="theme" value="light">
                     <button type="submit" class="btn btn-outline-secondary">
                         Світла тема
@@ -37,6 +38,7 @@
                 </form>
 
                 <form method="POST" action="{{ url_for('users.change_theme') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="theme" value="dark">
                     <button type="submit" class="btn btn-dark">
                         Темна тема
@@ -50,6 +52,7 @@
             <h4>Додати cookie</h4>
 
             <form method="POST" action="{{ url_for('users.add_cookie') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
                     <label for="key" class="form-label">Ключ</label>
                     <input
@@ -120,6 +123,7 @@
                             <td>
                                 <form method="POST"
                                       action="{{ url_for('users.delete_cookie') }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="key" value="{{ key }}">
                                     <button type="submit" class="btn btn-danger btn-sm">
                                         Видалити
@@ -141,6 +145,7 @@
             <!-- Видалення всіх cookies -->
             <form method="POST" action="{{ url_for('users.delete_all_cookies') }}"
                   class="mb-4">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-warning">
                     Видалити всі cookies
                 </button>
@@ -150,6 +155,7 @@
 
             <!-- Вихід -->
             <form method="POST" action="{{ url_for('users.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn btn-danger">
                     Вийти
                 </button>
