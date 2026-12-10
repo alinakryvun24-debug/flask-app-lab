@@ -4,15 +4,14 @@ import tempfile
 from pathlib import Path
 from tinydb import TinyDB
 
-from app import app
+from app import create_app
 from app.products import views
 
 
 class ProductBlueprintTestCase(unittest.TestCase):
 
     def setUp(self):
-        app.config["TESTING"] = True
-        app.config["WTF_CSRF_ENABLED"] = False
+        app = create_app('testing')
 
         self.client = app.test_client()
 

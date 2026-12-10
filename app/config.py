@@ -14,6 +14,7 @@ class Config:
         'sqlite:///data.sqlite'
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ECHO = os.getenv('SQLALCHEMY_ECHO') == '1'
 
 
 class DevelopmentConfig(Config):

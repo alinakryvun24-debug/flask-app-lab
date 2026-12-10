@@ -10,7 +10,7 @@
 
         {% if field.type == 'TextAreaField' %}
             {{ field(class="form-control", rows=4) }}
-        {% elif field.type == 'SelectField' %}
+        {% elif field.type in ('SelectField', 'SelectMultipleField') %}
             {{ field(class="form-select") }}
         {% else %}
             {{ field(class="form-control") }}

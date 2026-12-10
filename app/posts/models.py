@@ -1,12 +1,25 @@
-from datetime import datetime
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import String, Text, DateTime, Enum, Boolean
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Boolean, DateTime, Enum, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app import db
 
+if TYPE_CHECKING:
+    from app.users.models import User
+
+
+post_tags = db.Table(
+    'post_tags',
+    db.Column('post_id', db.ForeignKey('posts.id'), primary_key=True),
+    db.Column('tag_id', db.ForeignKey('tags.id'), primary_key=True)
+)
+
 
 class Post(db.Model):
+    __tablename__ = 'posts'
+
     id: Mapped[int] = mapped_column(primary_key=True)
 
     title: Mapped[str] = mapped_column(
@@ -21,7 +34,7 @@ class Post(db.Model):
 
     posted: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow,
+        default=lambda: datetime.now(UTC).replace(tzinfo=None),
         nullable=False
     )
 
@@ -42,11 +55,30 @@ class Post(db.Model):
         nullable=False
     )
 
-    author: Mapped[str] = mapped_column(
-        String(20),
-        default='Anonymous',
-        nullable=False
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey('users.id', name='fk_posts_user_id_users'),
+        index=True
+    )
+    user: Mapped['User'] = relationship(back_populates='posts')
+
+    tags: Mapped[list['Tag']] = relationship(
+        secondary=post_tags,
+        back_populates='posts',
+        order_by='Tag.id'
     )
 
     def __repr__(self):
         return f'<Post {self.id}: {self.title}>'
+
+
+class Tag(db.Model):
+    __tablename__ = 'tags'
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80), unique=True)
+
+    posts: Mapped[list['Post']] = relationship(
+        secondary=post_tags,
+        back_populates='tags',
+        order_by='Post.id'
+    )

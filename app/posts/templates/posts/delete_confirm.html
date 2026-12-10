@@ -13,9 +13,11 @@
         <form method="POST">
             {{ form.hidden_tag() }}
 
-            {% for error in form.csrf_token.errors %}
-                <div class="alert alert-danger">{{ error }}</div>
-            {% endfor %}
+            {% if form.csrf_token is defined %}
+                {% for error in form.csrf_token.errors %}
+                    <div class="alert alert-danger">{{ error }}</div>
+                {% endfor %}
+            {% endif %}
 
             {{ form.submit(class="btn btn-danger") }}
 

@@ -1,6 +1,6 @@
 from flask import (
     render_template, redirect, url_for,
-    flash, session, request
+    flash, request
 )
 
 from app import db
@@ -40,7 +40,8 @@ def create_post():
             is_active=form.enabled.data,
             posted=form.publish_date.data,
             category=form.category.data,
-            author=session.get('username', 'Anonymous')
+            user_id=form.author_id.data,
+            tags=form.selected_tags()
         )
 
         db.session.add(post)
@@ -72,12 +73,19 @@ def detail_post(id):
 @post_bp.route('/<int:id>/update', methods=['GET', 'POST'])
 def update_post(id):
     post = db.get_or_404(Post, id)
-    form = PostForm(obj=post)
-
-    # Ці поля форми мають інші назви, ніж поля моделі
+    initial_data = None
     if request.method == 'GET':
-        form.enabled.data = post.is_active
-        form.publish_date.data = post.posted
+        initial_data = {
+            'title': post.title,
+            'content': post.content,
+            'enabled': post.is_active,
+            'publish_date': post.posted,
+            'category': post.category,
+            'author_id': post.user_id,
+            'tags': [tag.id for tag in post.tags]
+        }
+
+    form = PostForm(data=initial_data)
 
     if form.validate_on_submit():
         post.title = form.title.data
@@ -85,6 +93,8 @@ def update_post(id):
         post.is_active = form.enabled.data
         post.posted = form.publish_date.data
         post.category = form.category.data
+        post.user_id = form.author_id.data
+        post.tags = form.selected_tags()
 
         db.session.commit()
 
